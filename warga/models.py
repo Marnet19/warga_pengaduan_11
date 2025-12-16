@@ -1,10 +1,19 @@
+# warga/models.py
+
 from django.db import models
 from django.contrib.auth.models import User # Import model User bawaan Django
 
 class Warga(models.Model):
     nik = models.CharField(max_length=16, unique=True)
-    nama_lengkap = models.CharField(max_length=100)
-    alamat = models.TextField()
+    
+    # PERBAIKAN: Tambahkan null=True dan blank=True
+    # Ini membuat field opsional (tidak wajib diisi) dan mengatasi error 400 jika kosong
+    nama_lengkap = models.CharField(max_length=100, null=True, blank=True)
+    alamat = models.TextField(null=True, blank=True)
+    
+    # PENAMBAHAN FIELD: no_telepon (Juga dibuat opsional)
+    no_telepon = models.CharField(max_length=15, null=True, blank=True)
+    
     tanggal_registrasi = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
@@ -17,7 +26,7 @@ class Pengaduan(models.Model):
         ('BARU', 'Baru Dibuat'),
         ('DIPROSES', 'Sedang Diproses'),
         ('SELESAI', 'Selesai Dikerjakan'),
-        ('DITOLAK', 'Ditolak/Tidak Valid'), # Tambahan status opsional
+        ('DITOLAK', 'Ditolak/Tidak Valid'), 
     ]
 
     judul = models.CharField(max_length=150)
@@ -27,10 +36,10 @@ class Pengaduan(models.Model):
     warga = models.ForeignKey(
         Warga, 
         on_delete=models.CASCADE, 
-        related_name='daftar_pengaduan' # Nama relasi balik
+        related_name='daftar_pengaduan' 
     )
     
-    # Tambahan: Relasi ke User (Operator) yang menangani pengaduan
+    # Relasi ke User (Operator) yang menangani pengaduan
     petugas_penanganan = models.ForeignKey(
         User, 
         on_delete=models.SET_NULL, 
@@ -42,7 +51,7 @@ class Pengaduan(models.Model):
     
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='BARU')
     
-    # Tambahan: Field untuk pelacakan waktu
+    # Field untuk pelacakan waktu
     tanggal_lapor = models.DateTimeField(auto_now_add=True)
     tanggal_update = models.DateTimeField(auto_now=True) # Otomatis update setiap perubahan
     
@@ -50,6 +59,5 @@ class Pengaduan(models.Model):
         return f"{self.judul} ({self.status})"
     
     class Meta:
-        # Menentukan urutan default (pengaduan terbaru muncul paling atas)
         ordering = ['-tanggal_lapor'] 
-        verbose_name_plural = 'Daftar Pengaduan' # Nama yang lebih baik di Admin
+        verbose_name_plural = 'Daftar Pengaduan'
